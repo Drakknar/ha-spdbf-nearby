@@ -39,6 +39,8 @@ Live public transport in Home Assistant, from your own [DBF](https://github.com/
 - **For your location:** a person or device tracker with GPS, such as the Home Assistant companion app.
 - **For the connection cards:** [db_infoscreen](https://github.com/FaserF/ha-db_infoscreen) departure sensors for your stops. Their ride times also need the patched image (BVG trip data).
 
+<!-- ha-marketplace:exclude-start -->
+
 ## Installation
 
 ### HACS
@@ -54,6 +56,8 @@ Updates are published as [releases](https://github.com/Drakknar/ha-spdbf-nearby/
 Copy `custom_components/spdbf_nearby` into your Home Assistant `config/custom_components/` folder, then restart Home Assistant.
 
 After installing or updating, reload the Home Assistant page or companion app once so it picks up the departure dialog.
+
+<!-- ha-marketplace:exclude-end -->
 
 ## Setup
 
@@ -207,9 +211,13 @@ The resource is only added in storage mode (the default; in YAML mode resources 
 - **Entity registry:** stop entities aren't added to the registry, so stops you pass while travelling don't pile up there.
 - **History:** departures, distance and the board link aren't written to the recorder database, since they change on every refresh. Only the stop itself and its distance (the entity state) are recorded. To record nothing at all, exclude `geo_location.*` in your `recorder:` settings.
 
+<!-- ha-marketplace:exclude-start -->
+
 ## Development
 
 The tests in `tests/` run in CI on Home Assistant's `pytest-homeassistant` harness at the minimum version from `hacs.json`. How the integration works, how changes have been checked, and the open items are in [`custom_components/spdbf_nearby/CLAUDE.md`](custom_components/spdbf_nearby/CLAUDE.md).
+
+<!-- ha-marketplace:exclude-end -->
 
 ## License
 
