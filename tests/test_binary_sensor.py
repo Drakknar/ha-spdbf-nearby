@@ -5,7 +5,7 @@ from pathlib import Path
 
 from custom_components.spdbf_nearby.binary_sensor import DbfProblemSensor
 from custom_components.spdbf_nearby.const import DOMAIN
-from homeassistant.helpers.device_registry import DeviceEntryType
+from homeassistant.helpers.device_registry import DeviceEntryType, DeviceInfo
 
 TRANSLATIONS = (
     Path(__file__).parents[1]
@@ -36,10 +36,14 @@ def test_sensor_uses_native_naming() -> None:
     assert sensor.has_entity_name
     assert sensor.translation_key == "dbf_problem"
     assert sensor.unique_id == "entry1_dbf_problem"
-    info = sensor.device_info
-    assert info["identifiers"] == {(DOMAIN, "entry1")}
-    assert info["name"] == "spdbf Public Transport"
-    assert info["entry_type"] is DeviceEntryType.SERVICE
+    # Compared whole: since HA 2026.12 device infos are dataclasses, and reading
+    # them by key is deprecated (breaks in 2027.12)
+    assert sensor.device_info == DeviceInfo(
+        identifiers={(DOMAIN, "entry1")},
+        name="spdbf Public Transport",
+        manufacturer="spdbf",
+        entry_type=DeviceEntryType.SERVICE,
+    )
 
 
 def test_translation_key_has_a_name() -> None:
