@@ -84,6 +84,7 @@
     .when { text-align: right; white-space: nowrap; }
     .min { font-weight: 600; }
     .late, li.cancelled .min { color: var(--error-color, #db4437); }
+    .early { color: var(--success-color, #43a047); }
     li.cancelled .dest div { text-decoration: line-through; opacity: 0.7; }
     .empty { padding: 8px 16px 16px; color: var(--secondary-text-color, #727272); font-size: 14px; }
     .warn { padding: 0 16px 4px; color: var(--warning-color, #ffa600); font-size: 12px; font-weight: 500; }
@@ -124,6 +125,12 @@
     String(value ?? "").replace(/[&<>"']/g, (c) => (
       { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]
     ));
+  // A delay in minutes as "+2" (late) or "−2" (early: BVG buses leave early), or "" when on time.
+  const delayTag = (minutes, tag = "span") => {
+    const d = Math.round(Number(minutes) || 0);
+    if (!d) return "";
+    return `<${tag} class="${d > 0 ? "late" : "early"}"> ${d > 0 ? "+" : "−"}${Math.abs(d)}</${tag}>`;
+  };
   const core = () => window.dbfCore;
   const tidy = (train, number) => core()?.tidyLine(train, number) ?? String(train ?? "");
   const asList = (value) => (Array.isArray(value) ? value : value ? [value] : [])
@@ -633,7 +640,7 @@
       const cancelled = Boolean(dep.is_cancelled ?? dep.isCancelled);
       const style = core()?.lineStyle(line, network);
       const css = style ? ` style="background:${style.background};color:${style.color}"` : "";
-      const late = delay ? `<span class="late"> +${esc(delay)}</span>` : "";
+      const late = delayTag(delay);
       const main = cancelled ? "cancelled" : minutes === null ? scheduled : minutes === 0 ? "now" : `${minutes} min`;
       const platform = dep.platform ? `<small>Platform ${esc(dep.platform)}</small>` : "";
       const tripClass = dep.spdbfTrip || (isIris(dep) ? dep.trainNumber : dep.trip_id || dep.tripId);

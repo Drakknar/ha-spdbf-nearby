@@ -101,6 +101,7 @@
     .times { font-weight: 600; }
     .times span + span::before { content: " · "; color: var(--secondary-text-color, #727272); font-weight: 400; }
     .late, .cancelled .min { color: var(--error-color, #db4437); }
+    .early { color: var(--success-color, #43a047); }
     li.cancelled .dest div, s { text-decoration: line-through; opacity: 0.7; }
     .empty { padding: 16px 24px; color: var(--secondary-text-color, #727272); }
     li.clickable { cursor: pointer; }
@@ -124,6 +125,12 @@
     String(value ?? "").replace(/[&<>"']/g, (c) => (
       { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]
     ));
+  // A delay in minutes as "+2" (late) or "−2" (early: BVG buses leave early), or "" when on time.
+  const delayTag = (minutes, tag = "span") => {
+    const d = Math.round(Number(minutes) || 0);
+    if (!d) return "";
+    return `<${tag} class="${d > 0 ? "late" : "early"}"> ${d > 0 ? "+" : "−"}${Math.abs(d)}</${tag}>`;
+  };
   const homeAssistant = () => document.querySelector("home-assistant");
   const hass = () => homeAssistant()?.hass;
 
@@ -276,7 +283,7 @@
 
   function departureRow(dep, ageMinutes) {
     const minutes = minutesOf(dep, ageMinutes);
-    const delay = dep.delay ? `<span class="late"> +${esc(dep.delay)}</span>` : "";
+    const delay = delayTag(dep.delay);
     const when = dep.cancelled
       ? `<div class="min">cancelled</div><small>${esc(dep.scheduled)}</small>`
       : `<div class="min${dep.delay > 0 ? " late" : ""}">${minutes === 0 ? "now" : `${minutes} min`}</div><small>${esc(dep.scheduled)}${delay}</small>`;
@@ -296,13 +303,15 @@
       const minutes = minutesOf(dep, ageMinutes);
       const label = minutes === 0 ? "now" : String(minutes);
       if (dep.cancelled) return `<span><s>${esc(label)}</s></span>`;
-      return `<span class="${dep.delay ? "late" : ""}" title="${esc(dep.scheduled)}${dep.delay ? ` +${esc(dep.delay)}` : ""}">${esc(label)}</span>`;
+      const d = Math.round(Number(dep.delay) || 0);
+      const shift = d ? ` ${d > 0 ? "+" : "−"}${Math.abs(d)}` : "";
+      return `<span class="${d > 0 ? "late" : d < 0 ? "early" : ""}" title="${esc(dep.scheduled)}${shift}">${esc(label)}</span>`;
     });
     const platforms = [...new Set(group.deps.map((dep) => dep.platform).filter(Boolean))];
     const platform = platforms.length
       ? `<small>Platform ${platforms.slice(0, 2).map(esc).join(", ")}</small>`
       : "";
-    const delayed = group.deps.slice(0, PER_LINE).some((dep) => dep.delay && !dep.cancelled);
+    const delayed = group.deps.slice(0, PER_LINE).some((dep) => dep.delay > 0 && !dep.cancelled);
     // Tapping the row opens the next departure's trip.
     return `
       <li class="${first.trip ? "clickable" : ""}" data-dep="${shown.indexOf(first)}">
@@ -448,7 +457,7 @@
     const rows = data.stops.map((s, index) => {
       const time = hhmm(s.departure || s.arrival);
       const delay = s.departure_delay ?? s.arrival_delay;
-      const late = delay ? `<small class="late"> +${esc(delay)}</small>` : "";
+      const late = delayTag(delay, "small");
       const classes = [index < current && "past", index === current && "current",
         s.cancelled && "cancelled"].filter(Boolean).join(" ");
       const platform = s.platform ? `<small>Platform ${esc(s.platform)}</small>` : "";
